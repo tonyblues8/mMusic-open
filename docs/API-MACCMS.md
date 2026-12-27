@@ -2,7 +2,8 @@
 
 > 依据当前 `data/movie/MovieRepository.kt`、`DanmakuRepository.kt` 与 `data/maccms/*` 实现整理（2026-12-27，1.01.022）。
 > 基址 `AppConfig.movieBaseUrl`（默认 `https://mv.6deng.cn:7443`），可改自建 Maccms10 站点。客户端只读站点公开 JSON / 页面，写操作复用 mMusic 登录 cookie。
-> 所有请求带 `X-Requested-With: XMLHttpRequest`（MaccmsCookieJar / auth / 评论 / 弹幕）；不含登录的接口也可能带已有 cookie。
+> 浏览接口（`MovieRepository`）不挂 CookieJar、无 `X-Requested-With`：每个 GET 仅带移动 UA `Mozilla/5.0 (Linux; Android 13) mMusic` 与 `Accept: */*`。
+> 账号写入（`MaccmsAuthApi`）、评论（`MaccmsCommentApi`）和弹幕（`DanmakuRepository`）挂 `MaccmsCookieJar`，并带 `X-Requested-With: XMLHttpRequest`。
 
 ## 1. 端点目录
 
@@ -82,7 +83,7 @@
 |---|---|---|
 | `id` | `vod_id` | Long |
 | `name` | `vod_name` | `clean()` |
-| `pic` | `vod_pic` | `img()`：站内相对路径补 BASE；`/img.php?url=` 原样；http→https 走图片代理/HTTPS |
+| `pic` | `vod_pic` | `img()`：`/img.php?url=` 先 URL decode 再处理；`//`→`https:`；`/`→BASE；无协议→BASE+`/`；含 `doubanio.com`/`douban.com` 原样；其它 http(s) → `BASE/img.php?url=<encoded>` |
 | `year` | `vod_year` | String |
 | `area` | `vod_area` | String |
 | `remarks` | `vod_remarks` | String |
@@ -96,7 +97,7 @@
 ### 2.2 `MovieDetail`（`detail()` / `parseSources()`）
 
 `vod_name/vod_pic/vod_year/vod_area/vod_remarks/vod_actor/vod_director/vod_class/vod_content|vod_blurb/vod_type_id` 与上表同理。
-播放源：`vod_play_from` 与 `vod_play_url` 都按 `$$$` 分组成多条源；`vod_play_url` 每条源内按 `#` 分集，单集是 `名称$URL`；`URL` 只保留 `http`/`https`（域名用播放器允许的 HTTPS 源）；源名空则「资源N」；`$$$` 下标一直对应同名源。
+播放源：`vod_play_from` 与 `vod_play_url` 都按 `$$$` 分组成多条源；`vod_play_url` 每条源内按 `#` 分集，单集是 `名称$URL`；只保留 `URL` 以 `http` 开头的集；源名空则「资源N」；`$$$` 下标一直对应同名源。
 
 ### 2.3 `MovieFilterPage` / `MovieFilterOptions`
 

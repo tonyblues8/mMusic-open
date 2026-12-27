@@ -47,7 +47,7 @@
 
 - 首页：`{status, msg, albumlist[], roundlist[], pagec}`。`albumlist` → 目录列表；`roundlist` → 音频专辑（`audioAlbums`）；`page` 用请求值；`pagec` = 服务端总页数（客户端用它判断何时停止）。
 - 搜索：`{status, msg, albumlist[], countc, pagec}`；`countc` → `ZJiaSearchResult.total`（不是 `total`）。
-- 通用 `status != 1` 都抛 `ZJiaApiException(msg)`（首页末页 `msg=="失败" && albumlist empty` 例外，算空页）。
+- `parseTree` / `parseHome` / `parseSearch` 在 `status != 1` 时抛 `ZJiaApiException(msg)`；首页末页 `msg=="失败" && albumlist empty` 例外，算空页。`parseAlbumPage` 不直接抛，返回 `status`/`message`；`albumAll` 在首屏 `status != 1` 时才抛「该目录暂时没有可播放的文件」。
 - 目录树：`{status,msg,localdirlist[]}` → `ZJiaAlbum` 列表。
 
 ### 2.3 `ZJiaMedia`（目录内媒体）

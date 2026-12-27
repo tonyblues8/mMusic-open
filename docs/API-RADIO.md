@@ -71,7 +71,7 @@
 
 ## 2. mMusic 播放网关（唯一播放路径）
 
-所有可解析电台（http/https）都走：
+所有带 `stationuuid` 的可解析电台（http/https）都走：
 
 ```
 GET https://mv.6deng.cn:8444/radio_token.php?uuid=<stationuuid>   # 先取登录 token；带 mMusic cookie
