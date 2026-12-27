@@ -61,7 +61,7 @@ data class UpdateInfo(
 object UpdateChecker {
     /** R-625：更新地址不再由设置/config 改；私服清单优先，失败回退 GitHub Release。 */
     val UPDATE_URL: String get() = cn.mmusic.app.data.config.UPDATE_MANIFEST_URL
-    const val GITHUB_RELEASES_LATEST = "https://api.github.com/repos/tonyblues8/mMusic-releases/releases/latest"
+    const val GITHUB_RELEASES_LATEST = "https://api.github.com/repos/tonyblues8/mMusic-open/releases/latest"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
