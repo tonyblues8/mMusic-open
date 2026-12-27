@@ -1,4 +1,6 @@
 # 全球电台（R-514 / R-515，0.9.407）
+
+> **2026-12-27 后续实现（以此为准）**：本文是 0.9.407 原始设计；§4 的 cleartext 直连与 `resolveUrl=streamUrl` 已被 1.01.012–1.013（R-620–R-623）的 **HTTPS gateway + 登录 token + HLS sub 签名** 取代：`/radio_token.php?uuid=` → `/radio.php?uuid=&token=`；全局 cleartext=false。当前接口/参数/字段以 [`API-RADIO.md`](API-RADIO.md) 为准。
 > 本模块设计状态（当前发布状态见 `docs/DOC-INDEX.md`）：0.9.407 已发布；0.10.000 完整发布（0.9.416 实现）无改动。
 
 > 参考：https://github.com/moli-xia/global-radio （Vue 3 + Vite + Capacitor 的 Radio Browser 客户端）。
@@ -41,6 +43,8 @@ priority 越小越先；代码见 `data/radio/RadioBrowserProviders.kt`，单元
 
 ## 3. API 映射（Radio Browser，均 GET）
 
+> 完整参数（含 codec / bitrate / hidebroken 等）、token gateway 和 HLS sub 说明见 [`API-RADIO.md`](API-RADIO.md)。
+
 | 功能 | 路径 | 参数/说明 |
 |---|---|---|
 | 搜索 | `/json/stations/search` | `name`（支持中文，OkHttp 自动编码）、`tag`、`order=random`、`limit`、`offset`、`hidebroken=true` |
@@ -57,13 +61,13 @@ priority 越小越先；代码见 `data/radio/RadioBrowserProviders.kt`，单元
 
 - `Track.SOURCE_RADIO = "radio"`，`Track.radioStation: RadioStation?`；`RadioStation.toTrack()` 生成仅含当前台的单条队列。
 - `Playback.playRadioStation(station)` 调用现有 `playQueue` → `playAt` → ExoPlayer；
-  - `resolveUrl` 对 radio 直接返回 `station.streamUrl`，不调用网易 `/song/url`；
+  - 1.01.012 起 `resolveUrl` 对 radio 先取 mMusic 登录 token，再用 `RadioGateway.playableUrl(station, token)` 生成 gateway URL；不调用网易 `/song/url`（本文早先写的直接 `station.streamUrl` 已过时）；
   - 不查歌词、不查网易评论、不补封面详情、不写网易历史/快照/续播；
   - `PlayHistory` 不记录，写入独立的 `RadioHistoryStore`；`currentAudioModule()` 返回 `MODULE_RADIO`，不覆盖音乐/听书 tab 会话；
   - `PlaybackService` 的同一个 MediaSession/通知/锁屏照常显示电台标题、国家/地区、封面；下一首/上一首命令即使存在也对单台队列无操作。
 - 公共 `MiniPlayer`：电台显示收藏电台、暂停/播放，隐藏下载、下一首、进度条；收藏使用 `RadioFavoritesStore`，不要求登录；点击小播放条由 `AppRoot` 进入电台详情。
 - 公共 `PlayerScreen` 不作为电台入口；参考项目本身也只有播放条+详情，没有独立全屏播放页。
-- 电台大量流是 http：`AndroidManifest` 与 `network_security_config` 放开 cleartext（HTTPS 仍优先），否则 ExoPlayer 无法播放这些台。业务 API 继续 https。这是本次为电台播放做的显式安全取舍（D-122/C-185）。
+- **历史（已被 R-620/R-623 取代）**：0.9.407 曾放开 cleartext 直连 http 流；现在 `AndroidManifest` 全局 `usesCleartextTraffic=false`，所有电台走 8444 HTTPS gateway 的 `uuid+token`（见 API-RADIO.md），不再有明文域名白名单。D-122/C-185 的旧取舍不再生效。
 
 ## 5. 界面与公共组件映射
 

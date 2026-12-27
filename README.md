@@ -13,6 +13,7 @@ mMusic 是一个使用 **Kotlin + Jetpack Compose** 的 Android 音视频播放�
 ## 文档
 
 - [文档索引](docs/DOC-INDEX.md)（先看这个）
+- **[全模块 API 接口与数据 mapping 审计](docs/API-COVERAGE.md)**（NETEASE / 听书 / Maccms / Z家 / 电台 / 更新皮肤）
 - [技术架构](docs/DESIGN-TECH.md) / [接口字段 Mapping](docs/DESIGN-API.md) / [喜马拉雅 API 文档](docs/API-XIMALAYA.md) / [本地数据](docs/DESIGN-DATA.md) / [播放系统](docs/DESIGN-PLAYBACK.md)
 - [配置说明 config.json](docs/config-schema.md) / [配置模板](docs/config-templates/)
 - [皮肤包格式](docs/skinpack-schema.md) / [皮肤制作器](docs/skinpack-maker.html)

@@ -1,9 +1,9 @@
 # mMusic 数据接口 Mapping（字段级）
 
 > 配套文档：`docs/DESIGN.md`（功能点）、`docs/DESIGN-DATA.md`（本地存储）。
-> 基础覆盖版本：0.9.307（影视演员/分类/搜索接口追加；音乐基础不变）；本文件设计基线 **0.10.000**（当前发布状态见 `docs/DOC-INDEX.md`：公开 1.00.013）（0.9.416 实现；影视 HLS 播放列表广告过滤，接口不变）；此前 0.9.404。P3④/P3⑤ 社区/网页投递接口见 `DESIGN-COMMUNITY-SKINS.md`、`DESIGN-SKIN-WEB-DELIVERY.md`；其他皮肤/配置接口增量见 `HANDOFF.md` 与皮肤专题文档。
+> 基础覆盖版本：0.9.307（影视演员/分类/搜索接口追加；音乐基础不变）；本文件设计基线 **0.10.000**；**2026-12-27 已按 1.01.022 源码复核**，当前版本状态见 `docs/DOC-INDEX.md`。此前 0.9.404。P3④/P3⑤ 社区/网页投递接口见 `DESIGN-COMMUNITY-SKINS.md`、`DESIGN-SKIN-WEB-DELIVERY.md`；其他皮肤/配置接口增量见 `HANDOFF.md` 与皮肤专题文档。
 > 本文的目标：**界面上每一个显示值，都能在这里查到「哪个接口 → 哪个响应块 → 哪个键 → 什么类型 → 怎么转换」**，数据核查直接照表比对。
-> 听书接口（0.9.391 第一步：分类/搜索/专辑/章节；0.9.392：排行榜自动抓取/频道；0.9.393：播放；0.9.394：本地收藏/历史/续播）的字段映射见 `docs/DESIGN-LISTEN.md`；本文仍是音乐/影视接口的字段基线。
+> 听书接口见 `docs/API-XIMALAYA.md`（字段映射 + 全部 endpoint）；设计见 `DESIGN-LISTEN.md`。其他模块接口：影视 `API-MACCMS.md`、Z家 `API-ZJIA.md`、电台 `API-RADIO.md`、更新/皮肤 `API-PLATFORM.md`、网易云音乐全量 endpoint `API-NETEASE.md`。全模块覆盖审计见 `API-COVERAGE.md`。
 > 约定：
 > - 路径写法 `resp.` 表示 HTTP 响应根对象；`[n]` 表示数组下标；`?.` 表示可能为 null。
 > - 「块」列写响应里的对象层级（如 `resp.playlist`）。
@@ -337,7 +337,7 @@
 | 推荐电台必须取 program.mainSong | `/personalized/djprogram` 的条目主歌在 `program.mainSong` 里，只取顶层 `id` 会导致点击无音频可播 |
 | MV 排行 area | `/top/mv` 的 `area` 传中文（内地/港台/欧美/日本/韩国），不传为全部 |
 | 新歌速递 type | `/top/song?type=` 0/7/96/8/16；与 `/personalized/newsong` 不是同一数据源 |
-| 音频直链 | `*.music.126.net` 是 http，需 `network_security_config` 白名单；`/song/url/v1` 失败按音质降级链重试 |
+| 音频直链 | `*.music.126.net` 可能返回 http；`RemoteMediaCheck.cleanUrl()` 统一升为 https（网络配置已全局 cleartext=false，不再有任何明文域名白名单）；`/song/url/v1` 失败按音质降级链重试 |
 | 30 秒试听 | `freeTrialInfo` 非空 = 只给试听片段（start/end，常见 0–30）。试听没有意义：跳过该档位，走 `/song/url/match` 换全曲（R-256） |
 | match 失败形态 | `/song/url/match` 失败返回 `code:500`、`data:[]`；成功 `code:200` + `data` 字符串。仅 200 才可用（R-257） |
 | 地址有效期 | CDN 地址约 20 分钟过期（v1 `expi=1200`）；过期后 403 `auth failed - expired url`、body 238B。**R-605（1.00.020）**：`TrackUrlCache.TTL_MS = 15 分钟`（留 5 分钟余量）；`TrackResolver.resolve` 读取前检查 TTL，过期返回 null 重新解析；`Playback.onPlayerError` 重试前 `resolver.invalidate(songId)`（仅 `isNetease`）→ 403/过期错误可自愈（重试 2 次、间隔 2s）；切音质 / 清除缓存 仍 `clear()` |

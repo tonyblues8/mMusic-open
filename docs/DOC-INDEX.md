@@ -14,6 +14,16 @@
 - [播放系统设计](DESIGN-PLAYBACK.md)
 - [配置说明 config.json](config-schema.md)
 
+## API 文档与数据 mapping（2026-12-27 全模块核对）
+
+- **[全模块 API 覆盖审计](API-COVERAGE.md)（先看）**
+- [网易云音乐 API 全目录](API-NETEASE.md) + [字段 Mapping](DESIGN-API.md) + [实测笔记](API-NOTES.md)
+- [喜马拉雅 / 听书 API](API-XIMALAYA.md)
+- [影视 Maccms API](API-MACCMS.md)
+- [Z家 API](API-ZJIA.md)
+- [全球电台 API（Radio Browser + token gateway）](API-RADIO.md)
+- [更新 / 官方皮肤 / 社区皮肤 API](API-PLATFORM.md)
+
 ## 模块与功能设计
 
 - [全局设计文档（历史总览）](DESIGN.md)
