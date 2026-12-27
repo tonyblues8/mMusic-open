@@ -7,6 +7,7 @@
 ## 先读
 
 - [项目 README](../README.md)
+- [喜马拉雅 API 接口文档](API-XIMALAYA.md)
 - [技术架构](DESIGN-TECH.md)
 - [接口字段 Mapping](DESIGN-API.md)
 - [本地数据与存储](DESIGN-DATA.md)
@@ -35,6 +36,7 @@
 
 ## 接口与自建服务参考
 
+- **[喜马拉雅 API 接口文档](API-XIMALAYA.md)**：听书浏览、播放地址、评论、登录、`xm-sign` / HMAC / AES 说明
 - [API 实测笔记（客户端契约）](API-NOTES.md)
 - [影视评论接口](MOVIE-COMMENTS-BACKEND.md) / [影视筛选接口](MOVIE-FILTER-BACKEND.md) / [影视搜索分页](MOVIE-SEARCH-BACKEND.md)
 - [Maccms 首页 level 过滤](MACCMS-MOVIE-HOME-LEVEL-FILTER.md) / [Maccms 登录/注册改动清单](MACCMS-AUTH-CHANGES.md)
