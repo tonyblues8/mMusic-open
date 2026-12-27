@@ -61,7 +61,7 @@
 | 发表 / 回复 | `POST /index.php/user/movie_comment_send` | `vod_id`、`content`；回复时 `comment_pid` |
 | 删除自己的评论 | `POST /index.php/user/movie_comment_delete` | `vod_id`、`comment_id` |
 
-响应：`{code,msg,total,list:[{comment_id,user_id,comment_name,user_portrait,comment_content,comment_time,comment_up,sub:[...]}]}`；`code==1` 成功。`comment_time` 是秒，客户端 ×1000 显示；`comment_name` 纯数字/手机号形式走 `maskCommentUserName` 脱敏（`158****5253`）。`sub[]` 是内嵌回复，`repliedCommentId` 指向父评论。发送/删除复用 mMusic 登录 cookie，服务端拒绝非本人删除。
+响应：`{code,msg,total,list:[{comment_id,user_id,comment_name,user_portrait,comment_content,comment_time,comment_up,sub:[...]}]}`；`code==1` 成功。`comment_time` 是秒，客户端 ×1000 显示；`comment_name` 原样展示（MaccmsCommentApi 不做客户端脱敏，与 Z家评论不同）。`sub[]` 是内嵌回复，`repliedCommentId` 指向父评论。发送/删除复用 mMusic 登录 cookie，服务端拒绝非本人删除。
 
 ### 1.4 影视弹幕（`DanmakuRepository`）
 

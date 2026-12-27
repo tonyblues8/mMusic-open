@@ -1,7 +1,7 @@
 # Z家（9443 媒体库）数据接口与字段映射
 
 > 依据 `data/zjia/ZJiaApi.kt`、`ZJiaCommentApi.kt`、`ZJiaDanmakuApi.kt`、`ZJiaModels.kt` 当前实现整理（2026-12-27，1.01.022）。
-> 基址：`AppConfig.zjiaBaseUrl`（默认 `https://mv.6deng.cn:9443`）；弹幕可在设置里单独 `zJiaDanmakuBaseUrl`，留空跟随 Z家。全部接口需要 mMusic 登录 Cookie（`MaccmsCookieJar`），VIP 访问还依赖 mMusic 用户组。
+> 基址：`AppConfig.zjiaBaseUrl`（默认 `https://mv.6deng.cn:9443`）；弹幕可在设置里单独 `zJiaDanmakuBaseUrl`，留空跟随 Z家。客户端请求均挂 mMusic 登录 Cookie（`MaccmsCookieJar`）；VIP 访问/权限由服务端按 mMusic 用户组判定（失败时 status/msg 返回）。
 
 ## 1. 端点目录
 
