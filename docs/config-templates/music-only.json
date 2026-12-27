@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "site": {
+    "movie": {
+      "baseUrl": "https://your-maccms.example"
+    }
+  },
+  "music": {
+    "apiBase": "https://your-netease-api.example"
+  },
+  "modules": [
+    "music"
+  ],
+  "defaults": {
+    "continuousPlayback": true
+  }
+}

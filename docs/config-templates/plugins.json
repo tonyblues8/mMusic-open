@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "theme": "default",
+  "site": { "movie": { "baseUrl": "https://your-maccms.example" } },
+  "music": { "apiBase": "https://your-netease-api.example" },
+  "plugins": [
+    {
+      "id": "my-maccms",
+      "type": "source",
+      "enabled": true,
+      "params": { "adapter": "maccms", "baseUrl": "https://my-maccms.example" }
+    },
+    {
+      "id": "my-netease",
+      "type": "source",
+      "enabled": false,
+      "params": { "adapter": "netease", "apiBase": "https://my-netease-api.example" }
+    }
+  ]
+}

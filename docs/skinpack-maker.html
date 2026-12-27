@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mMusic 皮肤包制作器</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f3ee;--card:#fffdf8;--ink:#26231e;--muted:#766f64;--line:#e4ded2;--accent:#2e7d32;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#11100d;--card:#1b1915;--ink:#f0ece3;--muted:#a69d8e;--line:#343028;--accent:#9ccc9f;--danger:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 10px}h3{font-size:14px;margin:14px 0 6px}
+.sub{color:var(--muted);margin:0 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input[type=text],input[type=password],input[type=number],input[type=file]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:2px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.role{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.role span{flex:1;min-width:92px}button{padding:10px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted)}.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1px solid var(--line);margin-right:6px}
+.colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.err{color:var(--danger);white-space:pre-wrap;min-height:20px}.ok{color:var(--accent)}
+.badge{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--muted)}
+.slots{display:flex;flex-wrap:wrap;gap:6px}.slot{font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.slot.hit{color:var(--accent);border-color:var(--accent)}code{background:var(--bg);padding:1px 5px;border-radius:5px}
+details{margin:10px 0}summary{cursor:pointer;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>mMusic 皮肤包制作器</h1>
+  <p class="sub">本地浏览器内生成 <code>.mmskin</code>；包含颜色/版式、亮暗背景、字体、开屏、logo、固定槽位图标。布局结构/位置/尺寸不在包内修改。上传到社区/发送到手机需在 7443 同源新版制作器登录 mMusic 账号。</p>
+
+  <div class="card" id="accountCard">
+    <h2>0. 登录 mMusic 账号（上传/发送到手机需要）</h2>
+    <p class="hint" id="accountHint">请在 <a href="https://mv.6deng.cn:7443/skin-maker.html">https://mv.6deng.cn:7443/skin-maker.html</a> 使用登录/上传/取件码功能；旧 8443 页面只用于本地生成和下载。</p>
+    <div id="accountLogin">
+      <div class="grid">
+        <div><label>手机号 / 用户名</label><input id="loginUser" type="text" maxlength="50" autocomplete="username"></div>
+        <div><label>密码</label><input id="loginPwd" type="password" maxlength="100" autocomplete="current-password"></div>
+      </div>
+      <div class="row"><button id="loginBtn" type="button">登录</button><button id="logoutBtn" type="button" class="secondary" style="display:none">退出</button></div>
+      <p id="accountStatus" class="hint"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. 基本信息</h2>
+    <div class="grid">
+      <div><label>包 id（小写字母/数字/._-，1~40 位且以字母/数字开头，不能是内置名或 system-elder；custom 可用）</label><input id="packId" type="text" value="my-theme" maxlength="40" spellcheck="false"></div>
+      <div><label>显示名称</label><input id="packName" type="text" value="我的主题" maxlength="60"></div>
+      <div><label>作者</label><input id="packAuthor" type="text" value="" maxlength="40"></div>
+      <div><label>说明（可选）</label><input id="packDesc" type="text" value="" maxlength="300"></div>
+    </div>
+    <p class="hint">同名 id 导入 App 时会更新该包；不同 id 是新增。留空资源 = 使用 App 默认/回退。</p>
+  </div>
+
+  <div class="card">
+    <h2>2. 颜色（亮/暗各 10 个角色）</h2>
+    <p class="hint">默认是 App 默认皮肤；可点色块改。角色的含义：主色/主色文字/强调色/强调色文字/背景/背景文字/卡片表面/卡片变体/错误色/错误文字。</p>
+    <h3>亮色</h3><div id="lightColors" class="colors"></div>
+    <h3>暗色</h3><div id="darkColors" class="colors"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. 版式 tokens（有界）</h2>
+    <div id="layout" class="grid"></div>
+    <p class="hint">字号 0.85~1.30；圆角/间距/小窗有上限；越界 App 导入时会回退默认。</p>
+  </div>
+
+  <div class="card">
+    <h2>4. 资源文件（全部可选）</h2>
+    <div class="grid">
+      <div><label>亮色背景 bg-light（png/jpg/webp）</label><input id="fBgLight" type="file" accept="image/png,image/jpeg,image/webp"></div>
+      <div><label>暗色背景 bg-dark（png/jpg/webp）</label><input id="fBgDark" type="file" accept="image/png,image/jpeg,image/webp"></div>
+      <div><label>正文字体 font-body（ttf/otf）</label><input id="fFontBody" type="file" accept=".ttf,.otf"></div>
+      <div><label>标题字体 font-title（ttf/otf）</label><input id="fFontTitle" type="file" accept=".ttf,.otf"></div>
+      <div><label>开屏 splash（png/jpg/jpeg/webp/gif，GIF/WebP 可动画）</label><input id="fSplash" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+      <div><label>默认 logo（png/jpg/jpeg/webp）</label><input id="fLogo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+      <div><label>暗色 logo（png/jpg/jpeg/webp，可选）</label><input id="fLogoDark" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    </div>
+    <p class="hint">文件名由制作器统一改成固定名；单包 zip ≤40MB、解压 ≤100MB。字体/图片版权由作者负责。</p>
+  </div>
+
+  <div class="card">
+    <h2>5. 固定图标槽位（icons/，全部可选）</h2>
+    <p class="hint">上传的文件名必须是 <code>&lt;槽位&gt;.png|jpg|jpeg|webp</code>，例如 <code>nav-music.png</code>、<code>player-play.jpg</code>、<code>movie-fullscreen.webp</code>。App 选中图标后会自动裁成 96×96 PNG（JPG 无透明、白底保留）；未提供的槽位回退 Material 图标。</p>
+    <div class="row"><input id="fIcons" type="file" multiple accept="image/png,image/webp,image/jpeg" style="max-width:420px"><span id="iconSummary" class="badge">未选择</span></div>
+    <div id="slotList" class="slots" style="margin-top:8px"></div>
+    <p class="hint">槽位（共 32）：nav-music / nav-listen / nav-zhome / nav-movie / nav-mine；player-play / player-pause / player-prev / player-next / player-queue / player-favorite / player-download / player-comment / player-lyrics / player-repeat；mini-play / mini-pause / mini-close / mini-favorite / mini-download；movie-danmaku / movie-intro / movie-play / movie-pause / movie-fullscreen / movie-exit-fullscreen / movie-outro / movie-next / movie-favorite；mv-favorite / mv-download / mv-comment。</p>
+  </div>
+
+  <div class="card">
+    <h2>6. 生成</h2>
+    <div class="row"><button id="build">生成并下载 .mmskin</button><button id="reset" class="secondary">重置颜色/版式</button></div>
+    <p id="status" class="err"></p>
+    <details><summary>说明 / 限制</summary>
+      <p class="hint">生成的文件可直接在 App 设置 → 我的皮肤 → 导入皮肤包。不包含代码/脚本/布局；系统启动页、桌面图标不会改变。颜色与版式的最终校验由 App 完成；大量/超大图片请自行先压缩。版本：0.9.388 / 2026-12。</p>
+    </details>
+  </div>
+
+  <div class="card" id="deliveryCard">
+    <h2>7. 发送到手机 / 上传到社区</h2>
+    <p class="hint">先在下方“生成”出当前包。发送到手机：给同一 Maccms 账号的 App 一个 8 位取件码（30 分钟内有效、只能取一次）；上传社区：进入管理员先审后发，审核通过后才公开。v1 免费，不做付费/订单。</p>
+    <div class="row" style="margin-bottom:8px">
+      <label class="row" style="margin:0"><input id="licenseOk" type="checkbox"> 我确认拥有包内图片/字体/图标/音乐的授权或合法来源</label>
+    </div>
+    <div class="grid" style="margin-bottom:8px">
+      <div><label>授权/来源说明（上传社区可选，最多255字）</label><input id="licenseNote" type="text" maxlength="255"></div>
+    </div>
+    <div class="row">
+      <button id="sendPhone" type="button" disabled>发送到手机</button>
+      <button id="uploadCommunity" type="button" disabled>上传到社区</button>
+    </div>
+    <p id="deliveryStatus" class="hint"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LIGHT_ROLES = [
+    ["primary","主色"],["onPrimary","主色上的文字"],["secondary","强调色"],["onSecondary","强调色上的文字"],
+    ["background","背景"],["onBackground","背景上的文字"],["surface","卡片表面"],["surfaceVariant","卡片变体"],
+    ["error","错误色"],["onError","错误上的文字"]
+  ];
+  const DEFAULT_LIGHT = {primary:"#2E2E2E",onPrimary:"#F7F7F7",secondary:"#EC4141",onSecondary:"#F7F7F7",background:"#F3F3F3",onBackground:"#2E2E2E",surface:"#FBFBFB",surfaceVariant:"#E8E8E8",error:"#B3261E",onError:"#F7F7F7"};
+  const DEFAULT_DARK = {primary:"#F7F7F7",onPrimary:"#121212",secondary:"#EC4141",onSecondary:"#121212",background:"#121212",onBackground:"#F7F7F7",surface:"#1B1B1B",surfaceVariant:"#1B1B1B",error:"#EC4141",onError:"#F7F7F7"};
+  const LAYOUT = [
+    ["fontScale","字号缩放",0.85,1.30,0.01,1.0,"x"],
+    ["radiusExtraSmall","圆角·超小",0,16,1,4,""],["radiusSmall","圆角·小",0,24,1,8,""],["radiusMedium","圆角·中",0,32,1,12,""],
+    ["radiusLarge","圆角·大",0,40,1,16,""],["radiusExtraLarge","圆角·超大",0,48,1,28,""],
+    ["spacingSmall","间距·小",0,24,1,8,""],["spacingMedium","间距·中",0,32,1,12,""],["spacingLarge","间距·大",0,40,1,16,""],
+    ["miniCorner","小窗圆角",0,32,1,12,""],["miniButton","小窗按钮",16,40,1,24,""],["miniBorderAlpha","小窗边框透明度",0,1,0.01,0.9,""]
+  ];
+  const SLOTS = ["nav-music","nav-listen","nav-zhome","nav-movie","nav-mine","player-play","player-pause","player-prev","player-next","player-queue","player-favorite","player-download","player-comment","player-lyrics","player-repeat","mini-play","mini-pause","mini-close","mini-favorite","mini-download","movie-danmaku","movie-intro","movie-play","movie-pause","movie-fullscreen","movie-exit-fullscreen","movie-outro","movie-next","movie-favorite","mv-favorite","mv-download","mv-comment"];
+  const state = {light:{...DEFAULT_LIGHT},dark:{...DEFAULT_DARK},layout:Object.fromEntries(LAYOUT.map(r=>[r[0],r[5]]))};
+  const $ = id => document.getElementById(id);
+  const CAN_DELIVER = location.origin === "https://mv.6deng.cn:7443";
+  let lastPack = null;
+  let currentUser = null;
+  let webToken = sessionStorage.getItem("mmskin_web_token") || "";
+  try { currentUser = JSON.parse(sessionStorage.getItem("mmskin_web_user") || "null"); } catch (e) { currentUser = null; }
+
+  function buildColorInputs(mode, host) {
+    const wrap = $(host); wrap.innerHTML = "";
+    for (const [key,label] of LIGHT_ROLES) {
+      const d = document.createElement("div"); d.className = "role";
+      const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = state[mode][key];
+      const t = document.createElement("span"); t.textContent = label;
+      const i = document.createElement("input"); i.type = "color"; i.value = state[mode][key]; i.dataset.mode = mode; i.dataset.key = key;
+      i.addEventListener("input", () => { state[mode][key] = i.value; sw.style.background = i.value; });
+      d.append(sw, t, i); wrap.append(d);
+    }
+  }
+  function buildLayoutInputs() {
+    const wrap = $("layout"); wrap.innerHTML = "";
+    for (const [key,label,min,max,step,def,unit] of LAYOUT) {
+      const d = document.createElement("div");
+      const l = document.createElement("label"); l.textContent = label + `（${min}~${max}）`;
+      const r = document.createElement("input"); r.type = "number"; r.min = min; r.max = max; r.step = step; r.value = state.layout[key]; r.dataset.key = key;
+      r.addEventListener("input", () => { let v = Number(r.value); if (!Number.isFinite(v)) return; state.layout[key] = key === "fontScale" || key === "miniBorderAlpha" ? v : Math.round(v); });
+      d.append(l, r); wrap.append(d);
+    }
+  }
+  function reset() {
+    state.light = {...DEFAULT_LIGHT}; state.dark = {...DEFAULT_DARK}; state.layout = Object.fromEntries(LAYOUT.map(r=>[r[0],r[5]]));
+    buildColorInputs("light","lightColors"); buildColorInputs("dark","darkColors"); buildLayoutInputs();
+    $("status").textContent = ""; $("status").className = "err";
+  }
+  const slotList = $("slotList");
+  for (const s of SLOTS) { const e = document.createElement("span"); e.className = "slot"; e.textContent = s; e.id = "slot-" + s; slotList.append(e); }
+  buildColorInputs("light","lightColors"); buildColorInputs("dark","darkColors"); buildLayoutInputs();
+  $("reset").addEventListener("click", reset);
+
+  // ---- CRC32 + ZIP（store，不压缩；不依赖第三方库）----
+  const CRC = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++) { let c=n; for (let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i=0;i<u8.length;i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function zip(files) {
+    const parts = [], central = []; let offset = 0;
+    const now = new Date(); const time = ((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)) & 0xFFFF;
+    const date = (((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate()) & 0xFFFF;
+    for (const f of files) {
+      const name = utf8(f.name), data = f.data, crc = crc32(data);
+      const lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true); dv.setUint16(8,0,true);
+      dv.setUint16(10,time,true); dv.setUint16(12,date,true); dv.setUint32(14,crc,true);
+      dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true); dv.setUint16(26,name.length,true); dv.setUint16(28,0,true);
+      lh.set(name,30); parts.push(lh, data);
+      const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,0x0800,true);
+      cv.setUint16(10,0,true); cv.setUint16(12,time,true); cv.setUint16(14,date,true); cv.setUint32(16,crc,true);
+      cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true); cv.setUint16(28,name.length,true);
+      cv.setUint16(30,0,true); cv.setUint16(32,0,true); cv.setUint16(34,0,true); cv.setUint16(36,0,true);
+      cv.setUint32(38,0,true); cv.setUint32(42,offset,true); ch.set(name,46); central.push(ch);
+      offset += lh.length + data.length;
+    }
+    let centralSize = 0; for (const c of central) { parts.push(c); centralSize += c.length; }
+    const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true); ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+    ev.setUint32(12,centralSize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true); parts.push(eocd);
+    let total = 0; for (const p of parts) total += p.length; const out = new Uint8Array(total); let pos = 0;
+    for (const p of parts) { out.set(p, pos); pos += p.length; }
+    return out;
+  }
+  const EXT_IMG = ["png","jpg","jpeg","webp","gif"];
+  async function readFile(input, allowed) {
+    const f = input.files && input.files[0]; if (!f) return null;
+    const ext = (f.name.split(".").pop() || "").toLowerCase(); if (!allowed.includes(ext)) throw new Error(`文件 ${f.name} 扩展名不支持（需要 ${allowed.join("/")}）`);
+    return {name: f.name, ext, bytes: new Uint8Array(await f.arrayBuffer())};
+  }
+  function validateId(id) {
+    if (!/^[a-z0-9][a-z0-9._-]{0,39}$/.test(id)) return "包 id 只能用小写字母/数字/._-，1~40 位，且以字母或数字开头";
+    if (["default","warm","midnight","system-elder"].includes(id)) return "包 id 不能用保留名（default/warm/midnight/system-elder）";
+    return "";
+  }
+  $("build").addEventListener("click", async () => {
+    const status = $("status"); status.className = "err"; status.textContent = "";
+    try {
+      const id = $("packId").value.trim(), name = $("packName").value.trim(), author = $("packAuthor").value.trim(), desc = $("packDesc").value.trim();
+      const verr = validateId(id); if (verr) throw new Error(verr);
+      if (!name) throw new Error("显示名称不能为空");
+      const files = [];
+      const manifest = {format:1, id, name, author, description: desc};
+      const skin = {version:1, id, label:name, light:{...state.light}, dark:{...state.dark}, layout:{...state.layout}};
+      files.push({name:"manifest.json", data:utf8(JSON.stringify(manifest,null,2))});
+      files.push({name:"skin.json", data:utf8(JSON.stringify(skin,null,2))});
+      const add = (f, name) => { if (f) files.push({name, data:f.bytes}); };
+      const bgExt = ["png","jpg","jpeg","webp"];
+      add(await readFile($("fBgLight"), bgExt), "bg-light." + ($("fBgLight").files[0] ? ($("fBgLight").files[0].name.split(".").pop() || "").toLowerCase() : "png"));
+      add(await readFile($("fBgDark"), bgExt), "bg-dark." + ($("fBgDark").files[0] ? ($("fBgDark").files[0].name.split(".").pop() || "").toLowerCase() : "png"));
+      const fb = await readFile($("fFontBody"), ["ttf","otf"]); if (fb && fb.name) files.push({name:"font-body.ttf", data:fb.bytes});
+      const ft = await readFile($("fFontTitle"), ["ttf","otf"]); if (ft && ft.name) files.push({name:"font-title.ttf", data:ft.bytes});
+      add(await readFile($("fSplash"), EXT_IMG), "splash." + ($("fSplash").files[0] ? ($("fSplash").files[0].name.split(".").pop() || "").toLowerCase() : "png"));
+      add(await readFile($("fLogo"), ["png","jpg","jpeg","webp"]), "logo." + ($("fLogo").files[0] ? ($("fLogo").files[0].name.split(".").pop() || "").toLowerCase() : "png"));
+      add(await readFile($("fLogoDark"), ["png","jpg","jpeg","webp"]), "logo-dark." + ($("fLogoDark").files[0] ? ($("fLogoDark").files[0].name.split(".").pop() || "").toLowerCase() : "png"));
+      const iconFiles = $("fIcons").files || [];
+      const seen = new Set();
+      for (const f of iconFiles) {
+        const dot = f.name.lastIndexOf("."); if (dot <= 0) throw new Error(`图标 ${f.name} 没有扩展名`);
+        const slot = f.name.slice(0, dot), ext = f.name.slice(dot+1).toLowerCase();
+        if (!SLOTS.includes(slot)) throw new Error(`图标文件名 ${f.name} 不是允许的槽位（应命名为 槽位.png/jpg/jpeg/webp）`);
+        if (!["png","webp","jpg","jpeg"].includes(ext)) throw new Error(`图标 ${f.name} 只支持 png/webp/jpg/jpeg`);
+        if (seen.has(slot)) throw new Error(`图标槽位 ${slot} 重复`);
+        seen.add(slot);
+        files.push({name:`icons/${slot}.${ext}`, data:new Uint8Array(await f.arrayBuffer())});
+      }
+      files.push({name:"README.md", data:utf8(`# ${name}\n\n${desc}\n\n由 mMusic 网页皮肤包制作器生成。颜色/版式遵循 SkinLayout；资源/字体版权由作者负责。\n`)});
+      const bytes = zip(files);
+      if (bytes.length > 40*1024*1024) throw new Error("生成的包超过 40MB，请先压缩图片/字体");
+      const blob = new Blob([bytes], {type:"application/zip"});
+      lastPack = {id, name, bytes, fileName: id + ".mmskin"};
+      updateDeliveryButtons();
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = id + ".mmskin"; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      status.className = "ok"; status.textContent = `已生成 ${id}.mmskin（${(bytes.length/1024).toFixed(1)} KB，${files.length} 个文件）。可在下方登录后发送到手机或上传社区，也可到 App 导入。`;
+    } catch (e) { status.className = "err"; status.textContent = "生成失败：" + (e && e.message ? e.message : String(e)); }
+  });
+  function setAccount(msg, ok) {
+    const el = $("accountStatus"); if (!el) return;
+    el.className = ok ? "ok" : "err"; el.textContent = msg || "";
+  }
+  function updateDeliveryButtons() {
+    const send = $("sendPhone"), up = $("uploadCommunity");
+    if (!send || !up) return;
+    const base = CAN_DELIVER ? !!(currentUser && lastPack) : false;
+    send.disabled = !base;
+    up.disabled = !(base && $("licenseOk") && $("licenseOk").checked);
+    if (!CAN_DELIVER) {
+      $("deliveryStatus").className = "err";
+      $("deliveryStatus").textContent = "请打开 https://mv.6deng.cn:7443/skin-maker.html 使用发送/上传（旧 8443 页面不能跨域登录）。";
+    }
+  }
+  async function readJsonResponse(resp) {
+    const text = await resp.text();
+    try { return JSON.parse(text); } catch (e) { return {code:0, msg:"响应格式错误"}; }
+  }
+  async function refreshAccount() {
+    if (!CAN_DELIVER) {
+      $("accountLogin").style.display = "none";
+      $("accountHint").textContent = "请打开 https://mv.6deng.cn:7443/skin-maker.html 登录后使用发送/上传；本页仍可本地生成并下载 .mmskin。";
+      updateDeliveryButtons();
+      return;
+    }
+    if (webToken && currentUser) {
+      $("accountHint").textContent = "已登录：" + (currentUser.user_nick_name || currentUser.user_name || "mMusic 用户") + "（" + (currentUser.user_name || "") + "）；网页独立令牌，不影响手机 App。";
+      $("loginBtn").style.display = "none"; $("logoutBtn").style.display = "";
+      setAccount("", true);
+    } else {
+      currentUser = null; webToken = "";
+      sessionStorage.removeItem("mmskin_web_token"); sessionStorage.removeItem("mmskin_web_user");
+      $("accountHint").textContent = "请先登录 mMusic 账号；网页令牌独立于手机 App，不会踢掉手机登录。";
+      $("loginBtn").style.display = ""; $("logoutBtn").style.display = "none";
+    }
+    updateDeliveryButtons();
+  }
+  if (CAN_DELIVER) {
+    $("accountHint").textContent = "登录后可使用发送到手机/上传社区；网页使用 Maccms 账号独立令牌，不会踢掉手机 App。";
+    $("loginBtn").addEventListener("click", async () => {
+      const u = $("loginUser").value.trim(), p = $("loginPwd").value;
+      if (!u || !p) { setAccount("请输入手机号/用户名和密码", false); return; }
+      setAccount("登录中…", true);
+      try {
+        const body = new URLSearchParams({user_name:u, user_pwd:p}).toString();
+        const resp = await fetch("/index.php/skin/web_auth", {method:"POST", headers:{"X-Requested-With":"XMLHttpRequest","Content-Type":"application/x-www-form-urlencoded"}, credentials:"same-origin", body});
+        const j = await readJsonResponse(resp);
+        if (j.code !== 1 || !j.data || !j.data.token) { setAccount("登录失败：" + (j.msg || ("code=" + j.code)), false); return; }
+        webToken = j.data.token;
+        currentUser = {user_name:j.data.user_name, user_nick_name:j.data.user_nick_name};
+        sessionStorage.setItem("mmskin_web_token", webToken);
+        sessionStorage.setItem("mmskin_web_user", JSON.stringify(currentUser));
+        $("loginPwd").value = "";
+        await refreshAccount();
+        setAccount("登录成功（网页独立令牌）", true);
+      } catch (e) { setAccount("登录失败：" + (e && e.message ? e.message : String(e)), false); }
+    });
+    $("logoutBtn").addEventListener("click", async () => {
+      currentUser = null; webToken = "";
+      sessionStorage.removeItem("mmskin_web_token"); sessionStorage.removeItem("mmskin_web_user");
+      await refreshAccount();
+    });
+    refreshAccount();
+  } else {
+    $("accountLogin").style.display = "none";
+    $("accountHint").textContent = "请打开 https://mv.6deng.cn:7443/skin-maker.html 登录后使用发送/上传；本页仍可本地生成并下载 .mmskin。";
+  }
+  if ($("licenseOk")) $("licenseOk").addEventListener("change", updateDeliveryButtons);
+  if ($("sendPhone")) $("sendPhone").addEventListener("click", async () => {
+    if (!lastPack || !currentUser) return;
+    const el = $("deliveryStatus"); el.className = ""; el.textContent = "正在生成取件码…";
+    try {
+      const fd = new FormData();
+      fd.append("file", new File([lastPack.bytes], lastPack.fileName, {type:"application/zip"}));
+      const resp = await fetch("/index.php/skin/device_create", {method:"POST", headers:{"X-Requested-With":"XMLHttpRequest","X-Skin-Web-Token":webToken}, credentials:"same-origin", body:fd});
+      const j = await readJsonResponse(resp);
+      if (j.code !== 1 || !j.data) { el.className = "err"; el.textContent = "发送失败：" + (j.msg || ("code=" + j.code)); return; }
+      const mins = Math.max(1, Math.round((j.data.expires_at - Math.floor(Date.now()/1000)) / 60));
+      el.className = "ok"; el.textContent = `取件码：${j.data.code}（${mins} 分钟内有效，只能取一次）。在手机 App 的社区区输入。`;
+    } catch (e) { el.className = "err"; el.textContent = "发送失败：" + (e && e.message ? e.message : String(e)); }
+  });
+  if ($("uploadCommunity")) $("uploadCommunity").addEventListener("click", async () => {
+    if (!lastPack || !currentUser || !$("licenseOk").checked) return;
+    const el = $("deliveryStatus"); el.className = ""; el.textContent = "正在上传，等待服务端校验…";
+    try {
+      const fd = new FormData();
+      fd.append("license_declared", "1");
+      fd.append("license_note", $("licenseNote").value.trim());
+      fd.append("file", new File([lastPack.bytes], lastPack.fileName, {type:"application/zip"}));
+      const resp = await fetch("/index.php/skin/upload", {method:"POST", headers:{"X-Requested-With":"XMLHttpRequest","X-Skin-Web-Token":webToken}, credentials:"same-origin", body:fd});
+      const j = await readJsonResponse(resp);
+      if (j.code !== 1) { el.className = "err"; el.textContent = "上传失败：" + (j.msg || ("code=" + j.code)); return; }
+      el.className = "ok"; el.textContent = "已上传社区，等待管理员审核；可在 App 社区区「我的上传」查看。";
+    } catch (e) { el.className = "err"; el.textContent = "上传失败：" + (e && e.message ? e.message : String(e)); }
+  });
+  updateDeliveryButtons();
+
+  $("fIcons").addEventListener("change", () => {
+    const names = new Set(Array.from($("fIcons").files || []).map(f => f.name.replace(/\.[^.]+$/, "")));
+    for (const s of SLOTS) { const e = $("slot-" + s); e.classList.toggle("hit", names.has(s)); }
+    $("iconSummary").textContent = names.size ? `已选 ${names.size} 个` : "未选择";
+  });
+})();
+</script>
+</body>
+</html>

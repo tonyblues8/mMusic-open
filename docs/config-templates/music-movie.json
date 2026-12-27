@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "site": {
+    "movie": {
+      "baseUrl": "https://your-maccms.example",
+      "referer": true
+    },
+    "danmaku": {
+      "baseUrl": ""
+    },
+    "updateUrl": ""
+  },
+  "music": {
+    "apiBase": "https://your-netease-api.example"
+  },
+  "modules": [
+    "music",
+    "movie"
+  ],
+  "defaults": {
+    "continuousPlayback": true,
+    "autoSource": true,
+    "autoQuality": true,
+    "retry": 2,
+    "speed": 1.0
+  },
+  "theme": "default"
+}

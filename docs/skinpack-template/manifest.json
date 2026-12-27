@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "id": "my-theme",
+  "name": "我的主题",
+  "author": "你的名字",
+  "description": "把资源文件加到本目录后，重新 zip 成 my-theme.mmskin 导入。"
+}

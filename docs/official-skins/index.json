@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "updated": "2026-12-16",
+  "packs": [
+    {
+      "id": "official-eye",
+      "name": "护眼绿",
+      "author": "mMusic",
+      "version": "1.0.0",
+      "description": "柔和护眼绿 · 亮暗背景 · 全套图标 · 开屏",
+      "file": "official-eye.mmskin",
+      "size": 73378,
+      "sha256": "4ba7f729c8cd4e1bf6ad688e0d65ab3ab014cf069534f7c7b0572bcc9c6074f1"
+    },
+    {
+      "id": "official-night",
+      "name": "暗夜紫",
+      "author": "mMusic",
+      "version": "1.0.0",
+      "description": "深夜紫调 · 星点背景 · 全套图标 · 开屏",
+      "file": "official-night.mmskin",
+      "size": 89630,
+      "sha256": "fc3b09677756601834e4f4905888796bf129fcf0574598a8556a00a44e312db8"
+    },
+    {
+      "id": "official-ink",
+      "name": "纸墨",
+      "author": "mMusic",
+      "version": "1.0.0",
+      "description": "宣纸墨色 · 宋体标题（Noto Serif CJK OFL）· 全套图标",
+      "file": "official-ink.mmskin",
+      "size": 21264718,
+      "sha256": "c0a2c83400e43366d3ae15b32c57e3ae38533ac1632e4dc1064637ee60dcff85"
+    }
+  ]
+}

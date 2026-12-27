@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "site": {
+    "movie": {
+      "baseUrl": "https://your-maccms.example",
+      "referer": true
+    },
+    "danmaku": {
+      "baseUrl": ""
+    },
+    "updateUrl": ""
+  },
+  "modules": [
+    "movie"
+  ],
+  "defaults": {
+    "continuousPlayback": true
+  }
+}

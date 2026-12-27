@@ -1,0 +1,62 @@
+{include file="../../../application/admin/view/public/head" /}
+<div class="page-container p10">
+    <div class="my-toolbar-box">
+        <div class="layui-btn-group">
+            <a href="{:url('index')}" class="layui-btn layui-btn-primary">全部</a>
+            <a href="{:url('index', ['status'=>0])}" class="layui-btn layui-btn-primary">待审核</a>
+            <a href="{:url('index', ['status'=>1])}" class="layui-btn layui-btn-primary">已通过</a>
+            <a href="{:url('index', ['status'=>2])}" class="layui-btn layui-btn-primary">已拒绝</a>
+            <a href="{:url('reports')}" class="layui-btn layui-btn-primary">举报栏</a>
+        </div>
+    </div>
+    <table class="layui-table" lay-size="sm">
+        <thead>
+        <tr>
+            <th>ID</th><th>包 id / 名称</th><th>上传者</th><th>版本</th><th>状态</th>
+            <th>大小</th><th>时间</th><th>审核意见</th><th>操作</th>
+        </tr>
+        </thead>
+        {volist name="list" id="vo"}
+        <tr>
+            <td>{$vo.version_id}</td>
+            <td>
+                <b>{$vo.skin_name|htmlspecialchars}</b><br>
+                <small>{$vo.manifest_id|htmlspecialchars} / {$vo.skin_author|htmlspecialchars}</small>
+                {if condition="$vo.skin_status eq 1"}<span class="layui-badge">已下架</span>{/if}
+            </td>
+            <td>{$vo.user_nick_name|htmlspecialchars} {$vo.user_name|htmlspecialchars}</td>
+            <td>v{$vo.version_no}</td>
+            <td>
+                {if condition="$vo.status eq 0"}<span class="layui-badge layui-bg-orange">待审核</span>{/if}
+                {if condition="$vo.status eq 1"}<span class="layui-badge layui-bg-green">已通过</span>{/if}
+                {if condition="$vo.status eq 2"}<span class="layui-badge layui-bg-gray">已拒绝</span>{/if}
+                {if condition="$vo.status eq 3"}<span class="layui-badge">已替换</span>{/if}
+                {if condition="$vo.status eq 4"}<span class="layui-badge layui-bg-gray">已撤回</span>{/if}
+            </td>
+            <td>{:round($vo.file_size / 1048576, 2)} MB</td>
+            <td>{:date('Y-m-d H:i', $vo.created_at)}</td>
+            <td>{$vo.review_note|htmlspecialchars}</td>
+            <td>
+                <a class="layui-btn layui-btn-xs" href="{:url('download', ['id'=>$vo.version_id])}">下载检查</a>
+                {if condition="$vo.status eq 0"}
+                <form method="post" style="display:flex;gap:4px;align-items:center;margin:2px 0;">
+                    <input type="hidden" name="__token__" value="{$Request.token}">
+                    <input type="hidden" name="version_id" value="{$vo.version_id}">
+                    <input type="text" name="review_note" maxlength="255" placeholder="审核意见" class="layui-input" style="width:140px;height:28px;line-height:28px;padding:0 6px;">
+                    <button class="layui-btn layui-btn-xs layui-bg-green" type="submit" formaction="{:url('approve')}">通过</button>
+                    <button class="layui-btn layui-btn-xs layui-bg-red" type="submit" formaction="{:url('reject')}">拒绝</button>
+                </form>
+                {/if}
+                {if condition="$vo.skin_status eq 0"}
+                <form method="post" action="{:url('remove')}" style="display:inline-block;margin:2px 0;" onsubmit="return confirm('确认下架该皮肤？');">
+                    <input type="hidden" name="__token__" value="{$Request.token}">
+                    <input type="hidden" name="skin_id" value="{$vo.skin_id}">
+                    <button class="layui-btn layui-btn-xs layui-bg-black" type="submit">下架</button>
+                </form>
+                {/if}
+            </td>
+        </tr>
+        {/volist}
+    </table>
+</div>
+{include file="../../../application/admin/view/public/foot" /}

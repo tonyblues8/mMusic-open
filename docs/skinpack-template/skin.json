@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "my-theme",
+  "label": "我的主题",
+  "light": {
+    "primary": "", "onPrimary": "", "secondary": "", "onSecondary": "",
+    "background": "", "onBackground": "", "surface": "", "surfaceVariant": "",
+    "error": "", "onError": ""
+  },
+  "dark": {
+    "primary": "", "onPrimary": "", "secondary": "", "onSecondary": "",
+    "background": "", "onBackground": "", "surface": "", "surfaceVariant": "",
+    "error": "", "onError": ""
+  },
+  "layout": {
+    "fontScale": 1.0,
+    "radiusExtraSmall": 4, "radiusSmall": 8, "radiusMedium": 12, "radiusLarge": 16, "radiusExtraLarge": 28,
+    "spacingSmall": 8, "spacingMedium": 12, "spacingLarge": 16,
+    "miniCorner": 12, "miniButton": 24, "miniBorderAlpha": 0.9
+  }
+}

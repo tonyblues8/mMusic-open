@@ -1,0 +1,9 @@
+# P3④：社区皮肤上传目录必须禁止直接 HTTP 访问。
+# 只允许 PHP（Skin 控制器）读取/流式下载。
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
