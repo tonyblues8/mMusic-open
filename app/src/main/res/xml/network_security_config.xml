@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  R-616：HTTP 电台流现在经 https://mv.6deng.cn:8444/radio.php?uuid=... 的
+  HTTPS 网关（RadioGateway）播放；业务 API、更新、图片、音频全部走 HTTPS。
+  全局 cleartext 关闭（usesCleartextTraffic=false）。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 阶段 9：Android Auto / 车机媒体应用声明 -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

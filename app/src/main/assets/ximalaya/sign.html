@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="dws2.0.0.js"></script>
+</head><body>
+<script>
+var signDone = false;
+function signFinish(value) {
+  if (signDone) return;
+  signDone = true;
+  if (value && value.indexOf('&&') > 0) {
+    try { AndroidBridge.onSign(value); } catch (e) {}
+  } else {
+    try { AndroidBridge.onError('排行榜签名生成失败'); } catch (e) {}
+  }
+}
+var U = {};
+U.dwsGetBrowserId = function (browserID, cid, KFp) {
+  return new Promise(function (resolve) {
+    if (browserID) return resolve(browserID);
+    try {
+      window.du_web_sdk.getBrowserID(cid, KFp, '', function (result) {
+        resolve(result || '');
+      });
+    } catch (e) { resolve(''); }
+  });
+};
+U.dwsGetSessionID = function (cid, KFp) {
+  return new Promise(function (resolve) {
+    try {
+      window.du_web_sdk.getSessionID(cid, KFp, '', function (result) {
+        resolve(result || '');
+      });
+    } catch (e) { resolve(''); }
+  });
+};
+async function getSign() {
+  var cid = 't6pfoml9679z52kqw93uqu75eflqdg1bykhl';
+  var KFp = 'h5_goyxvzyohd';
+  if (window.du_web_sdk && window.du_web_sdk.setConfig) {
+    try { window.du_web_sdk.setConfig({deb: 'true'}); } catch (e) {}
+  }
+  var browserID = await U.dwsGetBrowserId('', cid, KFp);
+  var sessionID = await U.dwsGetSessionID(cid, KFp);
+  return browserID + '&&' + sessionID;
+}
+window.addEventListener('load', function () {
+  setTimeout(async function () {
+    try {
+      var sign = await getSign();
+      signFinish(sign);
+    } catch (e) {
+      signFinish('');
+    }
+  }, 600);
+  setTimeout(function () { signFinish(''); }, 45000);
+});
+window.onerror = function (message) { signFinish(''); };
+</script>
+</body></html>
