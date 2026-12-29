@@ -16,6 +16,7 @@
   - 全部目录区（R-610）：`getLoaclitem.albumlist` 分页大图，公共 `VideoCard` 两列网格；**每张目录卡标题前加 1-based 序号（`1. 目录名`，`itemsIndexed` 的 `index+1`，随分页连续；搜索页不加）**；用户改 `getLoaclitem` 后全部目录（音频+视频）都走 `albumlist`，首页即呈现全部；点击目录卡片进入目录：有 `kind+url` 命中的历史 → 选 `updatedAt` 最新那条并滚到它、从 `resumeMs` 续播（R-593）；无历史 → 自动播第一条非 `UNKNOWN` 扩展名条目；无可用条目 → 不自动播放；
   - 每张目录封面叠音频/视频图标 tag（音频 MusicNote、视频 Movie；混合目录两个都显示）与目录内音视频文件数量 tag；图片/字幕/文本等其他文件不计入。类型/数量来自 `getalbumlist` 实际媒体统计，不直接用目录 count；按可见卡片懒加载并按目录缓存；
   - 不再显示独立「音频」横滑行；`roundlist` 解析保留兼容但不渲染（R-610 起服务端 `getLoaclitem` 全部目录只返回 `albumlist`，`roundlist` 可空）；
+  - **R-639 滚动归属**：首页「继续播放 · 音频/视频」卡与「全部目录」`SectionTitle` 是 `LazyVerticalGrid` 的 full-span item（在目录卡之前），随网格一起滚动；顶部「Z家」操作栏保持固定。目录卡外包 16dp 水平 padding。
   - 「继续播放 · 音频/视频」卡（R-638）：取最后播放的一条历史（`updatedAt` 最大），类型不再限视频；`resumeMs=0`（位置≤1s / 视频时长未知 / 距尾≤5s / 音频距尾≤3s）不显示，最新一条不可续播时不用更早条目顶替；音频文案「继续播放 · 音频」「上次听到 mm:ss」，视频「继续播放 · 视频」「上次看到 mm:ss / mm:ss」；进度条仅 `durationMs>0`；标题空→「未命名音频/视频」；点击按同目录队列续播；
   - 空/错误/下拉刷新/触底加载：空态「暂时没有目录」；**R-611 新接口（2026-12-25）空页返回 `status=0,msg=失败,albumlist=""` → 视为正常结束 `hasMore=false`**；其它 status≠1（含 VIP 门禁 msg）→「Z家首页加载失败」（message 优先）；网络异常→「Z家暂时无法访问，请检查网络后重试」；HTTP 非 2xx→「Z家服务暂时不可用（HTTP n）」；刷新走 `PagedListState.refresh`；触底空页 `hasMore=false`；错误保留已有 items 并可重试。
 - **搜索**：复用 `AppTopBar` + `OutlinedTextField`；提交后调用 `searchalbum`；点击结果目录进目录页并自动播放。

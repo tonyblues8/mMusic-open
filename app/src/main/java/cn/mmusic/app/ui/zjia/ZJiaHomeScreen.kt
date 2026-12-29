@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -112,29 +113,34 @@ fun ZJiaHomeScreen(
             }
         }
 
-        continueEntry?.let { entry ->
-            ZJiaContinueCard(entry) { onContinue(entry) }
-        }
-
-        SectionTitle("全部目录")
         Box(Modifier.weight(1f).fillMaxWidth()) {
             PagedGridContainer(
                 state = paged,
                 columns = 2,
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 emptyText = "暂时没有目录",
             ) {
+                continueEntry?.let { entry ->
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ZJiaContinueCard(entry) { onContinue(entry) }
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    SectionTitle("全部目录")
+                }
                 itemsIndexed(paged.items, key = { _, it -> it.fdir }) { index, album ->
-                    ZJiaAlbumGridCard(
-                        album = album,
-                        summary = summaries[album.fdir],
-                        loadSummary = active,
-                        onSummary = { summary ->
-                            summaries = summaries + (album.fdir to summary)
-                        },
-                        order = index + 1,
-                    ) {
-                        onOpenAlbum(album.path, album.title, album.count)
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        ZJiaAlbumGridCard(
+                            album = album,
+                            summary = summaries[album.fdir],
+                            loadSummary = active,
+                            onSummary = { summary ->
+                                summaries = summaries + (album.fdir to summary)
+                            },
+                            order = index + 1,
+                        ) {
+                            onOpenAlbum(album.path, album.title, album.count)
+                        }
                     }
                 }
             }

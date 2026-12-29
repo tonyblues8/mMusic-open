@@ -19,8 +19,8 @@ android {
         applicationId = "cn.mmusic.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 512
-        versionName = "1.01.023"
+        versionCode = 513
+        versionName = "1.01.024"
         buildConfigField("String", "SENTRY_DSN", "\"${sentryDsn.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("boolean", "SENTRY_TEST_CRASH", sentryTestCrash.toString())
     }
