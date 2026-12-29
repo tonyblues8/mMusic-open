@@ -13,6 +13,10 @@ data class ZJiaAudioContinuation(val tracks: List<Track>, val index: Int)
  * 这样当前集结束后才会自动播下一集；新历史带 directory，旧历史按 folder+url 反查。
  */
 object ZJiaContinue {
+    /** R-638：Z家首页「继续播放」取最后播放的一条历史（音频/视频通用）；已播完/刚开始（resumeMs=0）不显示。 */
+    internal fun homeContinueEntry(history: List<ZJiaHistoryEntry>): ZJiaHistoryEntry? =
+        history.maxByOrNull { it.updatedAt }?.takeIf { it.resumeMs > 0L }
+
     suspend fun video(entry: ZJiaHistoryEntry): ZJiaVideoContinuation? {
         val media = mediaFor(entry) ?: return null
         return videoQueue(entry, media)?.also {

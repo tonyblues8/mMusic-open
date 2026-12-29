@@ -808,7 +808,7 @@ fun AppRoot(initialPlaylistId: Long? = null, initialSongId: Long? = null, forceL
                         onOpenTree = { push(Route.ZJiaTree) },
                         onOpenHistory = { push(Route.ZJiaHistory) },
                         onOpenFavorites = { push(Route.ZJiaFavorites) },
-                        onContinueVideo = { entry -> openZJiaHistoryEntry(entry) },
+                        onContinue = { entry -> openZJiaHistoryEntry(entry) },
                         active = route is Route.Discover && !playerShown,
                     )
                     is Route.ZJiaSearch -> ZJiaSearchScreen(

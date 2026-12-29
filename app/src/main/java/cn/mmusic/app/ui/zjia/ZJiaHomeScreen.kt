@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import cn.mmusic.app.data.resume.ResumeRepository
 import cn.mmusic.app.data.zjia.ZJiaAlbum
 import cn.mmusic.app.data.zjia.ZJiaApi
+import cn.mmusic.app.data.zjia.ZJiaContinue
 import cn.mmusic.app.data.zjia.ZJiaDirectorySummary
 import cn.mmusic.app.data.zjia.ZJiaHistoryEntry
 import cn.mmusic.app.ui.components.AppCover
@@ -64,18 +65,18 @@ fun ZJiaHomeScreen(
     onOpenTree: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenFavorites: () -> Unit,
-    onContinueVideo: (ZJiaHistoryEntry) -> Unit,
+    onContinue: (ZJiaHistoryEntry) -> Unit,
     active: Boolean = true,
 ) {
     val context = LocalContext.current
     val historyRevision by ResumeRepository.zJiaHistoryRevision.collectAsState()
-    var continueVideo by remember {
+    var continueEntry by remember {
         mutableStateOf(
-            ResumeRepository.zJiaHistory(context).firstOrNull { it.isVideo && it.resumeMs > 0L },
+            ZJiaContinue.homeContinueEntry(ResumeRepository.zJiaHistory(context)),
         )
     }
     LaunchedEffect(historyRevision) {
-        continueVideo = ResumeRepository.zJiaHistory(context).firstOrNull { it.isVideo && it.resumeMs > 0L }
+        continueEntry = ZJiaContinue.homeContinueEntry(ResumeRepository.zJiaHistory(context))
     }
     var summaries by remember { mutableStateOf<Map<String, ZJiaDirectorySummary>>(emptyMap()) }
     val paged = remember {
@@ -111,8 +112,8 @@ fun ZJiaHomeScreen(
             }
         }
 
-        continueVideo?.let { entry ->
-            ZJiaContinueCard(entry) { onContinueVideo(entry) }
+        continueEntry?.let { entry ->
+            ZJiaContinueCard(entry) { onContinue(entry) }
         }
 
         SectionTitle("全部目录")
@@ -142,9 +143,10 @@ fun ZJiaHomeScreen(
 }
 
 
-/** 首页视频继续播放卡：最近一条未看完的 Z家视频（R-557）。 */
+/** 首页继续播放卡：最后播放的一条 Z家音频或视频（R-557 / R-638）。 */
 @Composable
 private fun ZJiaContinueCard(entry: ZJiaHistoryEntry, onClick: () -> Unit) {
+    val kindLabel = if (entry.isVideo) "视频" else "音频"
     Row(
         Modifier
             .fillMaxWidth()
@@ -164,7 +166,7 @@ private fun ZJiaContinueCard(entry: ZJiaHistoryEntry, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                "继续播放 · 视频",
+                "继续播放 · $kindLabel",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary,
                 fontWeight = FontWeight.SemiBold,
@@ -185,7 +187,7 @@ private fun ZJiaContinueCard(entry: ZJiaHistoryEntry, onClick: () -> Unit) {
                 )
             }
             Text(
-                "上次看到 ${formatPlayerTime(entry.positionMs)}" +
+                "${if (entry.isVideo) "上次看到" else "上次听到"} ${formatPlayerTime(entry.positionMs)}" +
                     if (entry.durationMs > 0L) " / ${formatPlayerTime(entry.durationMs)}" else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -193,7 +195,7 @@ private fun ZJiaContinueCard(entry: ZJiaHistoryEntry, onClick: () -> Unit) {
         }
         Icon(
             Icons.Default.PlayArrow,
-            contentDescription = "继续播放视频",
+            contentDescription = "继续播放$kindLabel",
             tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(start = 8.dp),
         )

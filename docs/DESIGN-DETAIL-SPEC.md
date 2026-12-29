@@ -115,7 +115,7 @@
 | 评论删除 | 成功「已删除」并 `initialLoad()`；失败「删除失败：<msg>」 | 同上 `:248,253` |
 | 影视搜索空 | 「没有找到相关影视」；失败「搜索失败」 | `ui/movie/MovieSearchScreen.kt:93,201` |
 | 影视评论脱敏 | 数字 7–15 位才脱敏；`+86`/`86` 13 位先去国码；11 位 `158****5253` | `data/zjia/ZJiaCommentApi.kt:183-202` |
-| 继续观看卡 | 「继续播放 · 视频」「上次看到 mm:ss / mm:ss」；仅 `durationMs>0` 显示进度条 | `ui/zjia/ZJiaHomeScreen.kt:143-204` |
+| 继续观看卡（R-638） | 「继续播放 · 音频/视频」；「上次听到 / 上次看到 mm:ss / mm:ss」；取最后播放（updatedAt）且 resumeMs>0 的条目，音频/视频皆可；仅 `durationMs>0` 显示进度条 | `ui/zjia/ZJiaHomeScreen.kt:143-204` |
 
 ## 5. 设计文档逐份审计台账（26 份，含归档 1 份）
 

@@ -16,14 +16,14 @@
   - 全部目录区（R-610）：`getLoaclitem.albumlist` 分页大图，公共 `VideoCard` 两列网格；**每张目录卡标题前加 1-based 序号（`1. 目录名`，`itemsIndexed` 的 `index+1`，随分页连续；搜索页不加）**；用户改 `getLoaclitem` 后全部目录（音频+视频）都走 `albumlist`，首页即呈现全部；点击目录卡片进入目录：有 `kind+url` 命中的历史 → 选 `updatedAt` 最新那条并滚到它、从 `resumeMs` 续播（R-593）；无历史 → 自动播第一条非 `UNKNOWN` 扩展名条目；无可用条目 → 不自动播放；
   - 每张目录封面叠音频/视频图标 tag（音频 MusicNote、视频 Movie；混合目录两个都显示）与目录内音视频文件数量 tag；图片/字幕/文本等其他文件不计入。类型/数量来自 `getalbumlist` 实际媒体统计，不直接用目录 count；按可见卡片懒加载并按目录缓存；
   - 不再显示独立「音频」横滑行；`roundlist` 解析保留兼容但不渲染（R-610 起服务端 `getLoaclitem` 全部目录只返回 `albumlist`，`roundlist` 可空）；
-  - 「继续播放 · 视频」卡：取最近一条 `isVideo && resumeMs>0`；`resumeMs=0`（位置≤1s / 时长未知 / 距尾≤5s）不显示；进度条仅 `durationMs>0`；文案「上次看到 mm:ss / mm:ss」，标题空→「未命名视频」；点击按同目录队列续播；
+  - 「继续播放 · 音频/视频」卡（R-638）：取最后播放的一条历史（`updatedAt` 最大），类型不再限视频；`resumeMs=0`（位置≤1s / 视频时长未知 / 距尾≤5s / 音频距尾≤3s）不显示，最新一条不可续播时不用更早条目顶替；音频文案「继续播放 · 音频」「上次听到 mm:ss」，视频「继续播放 · 视频」「上次看到 mm:ss / mm:ss」；进度条仅 `durationMs>0`；标题空→「未命名音频/视频」；点击按同目录队列续播；
   - 空/错误/下拉刷新/触底加载：空态「暂时没有目录」；**R-611 新接口（2026-12-25）空页返回 `status=0,msg=失败,albumlist=""` → 视为正常结束 `hasMore=false`**；其它 status≠1（含 VIP 门禁 msg）→「Z家首页加载失败」（message 优先）；网络异常→「Z家暂时无法访问，请检查网络后重试」；HTTP 非 2xx→「Z家服务暂时不可用（HTTP n）」；刷新走 `PagedListState.refresh`；触底空页 `hasMore=false`；错误保留已有 items 并可重试。
 - **搜索**：复用 `AppTopBar` + `OutlinedTextField`；提交后调用 `searchalbum`；点击结果目录进目录页并自动播放。
 - **目录树**：`getAllLoaclitem` 扁平 `fdir` 建 0-N 级树；父目录可折叠；叶子/列出的目录可生成该目录播放列表；右下角浮动「收起全部」按钮清空展开集合并滚回根目录。
 - **目录媒体页**：`getalbumlist` 拉全目录；复用 `SongRow` 列表；点击同类型条目时，把该目录同类型文件组成播放队列；进入即自动播放首条。
 - **播放**：
   - 音频：`Track(source=direct, directUrl)` → 唯一 `Playback.playQueue` → 公共 `PlayerScreen`；Z家音频播放页复用共享「片头/片尾」设置（R-556）；
-  - 播放历史/续播（R-557/R-580）：直链音频/视频记录位置与时长；首页提供「播放历史」入口和「继续播放 · 视频」卡；继续播放必须恢复同目录同类型完整队列（从历史集/进度继续，结束自动下一集）；新历史保存完整目录，旧历史按 folder+url 反查；
+  - 播放历史/续播（R-557/R-580）：直链音频/视频记录位置与时长；首页提供「播放历史」入口和「继续播放 · 音频/视频」卡；继续播放必须恢复同目录同类型完整队列（从历史集/进度继续，结束自动下一集）；新历史保存完整目录，旧历史按 folder+url 反查；
   - 视频（R-581）：`ZJiaMovieSeed` 交给影视 `MoviePlayerScreen` 的直链模式（playerRoute + 悬浮窗）；底部选集一行一条；评论走 `ZJiaComments`；历史写 `ZJiaHistory`；Maccms 专属演员/相关/收藏/弹幕隐藏/不请求；
   - Z家直链视频章节入口（R-599，1.00.020）：`MoviePlayerScreen` 仅 `zjia != null` 时按当前集 URL 调共享 `ChapterRepository.load`，有章节时标题栏 + 全屏浮层显示「章节」图标 → 共享 `ChapterSheet` → `exo.seekTo(startMs)`；换集/换源清空重载；普通 Maccms 影视不加载；不新建章节列表组件；
   - 视频播放页不显示「播放源」行（R-590）：Z家直链只有一个内部合成源「Z家」，对用户无意义且易困惑；隐藏该行，普通 Maccms 影视仍保留多源选择；
