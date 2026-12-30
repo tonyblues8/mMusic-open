@@ -45,6 +45,7 @@ import cn.mmusic.app.data.model.ArtistRef
 import cn.mmusic.app.data.model.MvItem
 import cn.mmusic.app.data.model.PlayableItem
 import cn.mmusic.app.data.model.Track
+import cn.mmusic.app.data.model.toHttps
 import cn.mmusic.app.data.model.isDirect
 import cn.mmusic.app.data.model.isNetease
 import cn.mmusic.app.data.model.isRadio
@@ -436,6 +437,9 @@ object Playback {
                 )
                 return@launch
             }
+            // R-640：网易 MV/视频 CDN 返回 http://，而 App 全局禁明文；
+            // 保留签名 query，只升级 scheme（直接源不动，避免破坏只支持 http 的源）。
+            if (!item.isDirect) url = url?.toHttps()
             val p = player ?: return@launch
             val metadata = MediaMetadata.Builder()
                 .setTitle(item.name)
@@ -455,6 +459,7 @@ object Playback {
 
     fun playMvDirect(url: String, id: Long, name: String, artist: String?, coverUrl: String?) {
         val p = player ?: return
+        val playableUrl = url.toHttps()
         if (listenMode) saveListenHistoryPosition()
         PlaybackSnapshot.clear(appContext)
         windowEpoch++
@@ -474,7 +479,7 @@ object Playback {
             index = 0,
             queueSize = 0,
             durationMs = 0L,
-            playingUrl = url,
+            playingUrl = playableUrl,
         )
         val metadata = androidx.media3.common.MediaMetadata.Builder()
             .setTitle(name)
@@ -483,7 +488,7 @@ object Playback {
                 coverUrl?.takeIf { it.isNotBlank() }?.let { setArtworkUri(android.net.Uri.parse(it)) }
             }
             .build()
-        p.setMediaItem(MediaItem.Builder().setUri(url).setMediaMetadata(metadata).build())
+        p.setMediaItem(MediaItem.Builder().setUri(playableUrl).setMediaMetadata(metadata).build())
         p.prepare()
         p.play()
     }

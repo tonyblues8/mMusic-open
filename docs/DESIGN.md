@@ -563,7 +563,7 @@
 - **启动自动更新（R-271）**：App 主界面加载 30s 后后台 `UpdateChecker.check`（APK 直链先 HEAD ETag，命中缓存不下载）；有新版本弹 `UpdateDialog`，用户选「升级」走 `installApk`，选「稍后」本次会话不再弹。
 - **删除（R-267）**：下载管理删除先弹二次确认（提示文件也会删除），确认后删除并 Toast 结果。
 - **索引同步（R-270）**：打开下载管理时扫 `Music/mMusic/audio` + `Music/` 根目录、`Movies/mMusic/video`，把文件名 `name_id.ext` 的已有文件补进 `DownloadStore`（解决「文件在、列表没有」）。
-- **异常与边界**：视频解析地址多分辨率兜底（无 r/1080/720/481 → `/video/url`）；http→https 重试。
+- **异常与边界**：视频解析地址多分辨率兜底（无 r/1080/720/481 → `/video/url`）；R-640 起 `/mv/url`/`/video/url` 返回的 http 直链统一用 `toHttps()` 升级（保留签名 query，不再靠失败后重试）。
 
 #### F-46 通知/锁屏与车机元数据
 

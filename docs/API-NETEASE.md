@@ -171,6 +171,8 @@
 | `/song/detail` | `MvRepository.songMv()` |
 | `/mv/url` | `MvRepository.url()` |
 
+> R-640（2026-12-31）：`/mv/url` 与 `/video/url` 可直接返回 `http://` CDN 直链，App 的 `usesCleartextTraffic=false` 会拦截；App 收到后用 `toHttps()` 只改 scheme，保留 `wsSecret`/`wsTime` 查询签名。
+
 ### 百科 / 本地补标签
 
 | Endpoint | 调用函数 |

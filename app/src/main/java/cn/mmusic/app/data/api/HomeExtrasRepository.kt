@@ -1,5 +1,6 @@
 package cn.mmusic.app.data.api
 
+import cn.mmusic.app.data.model.toHttps
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -463,7 +464,7 @@ class HomeExtrasRepository(
         arr.firstOrNull()?.let { e ->
             runCatching { e.jsonObject["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()
                 ?: runCatching { e.jsonPrimitive.contentOrNull }.getOrNull()
-        }
+        }?.toHttps()
     }.getOrNull()
 
     /** 数字专辑详情（文档对应 /album/detail，与 /digitalAlbum/detail 字段一致） */

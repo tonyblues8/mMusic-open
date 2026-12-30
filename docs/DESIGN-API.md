@@ -103,8 +103,8 @@
 | 收藏态（hex id） | 已收藏 | 本地 `VideoSubStore` | — | `vids` | Set<String> | 32 位 hex vid |
 | 收藏操作（数字） | — | `GET /mv/sub?mvid=&t=1|0` | `resp.code` | — | Int | 200 成功 |
 | 收藏操作（hex） | — | `GET /video/sub?id=&t=1|0` | `resp.code` | — | Int | 200 成功 |
-| 视频播放地址（hex） | url | `GET /video/url?id=<hex>` | `resp.data` | `url` | String | — |
-| MV 播放地址（数字） | url | `GET /mv/url?id=<mvid>` | `resp.data` | `url` | String | `r` 为清晰度档位 |
+| 视频播放地址（hex） | url | `GET /video/url?id=<hex>` | `resp.data` | `url` | String | R-640：http→https，保留 query |
+| MV 播放地址（数字） | url | `GET /mv/url?id=<mvid>` | `resp.data` | `url` | String | `r` 为清晰度档位；R-640：http→https，保留 query |
 | 下载视频 | 直链 | 同上两接口 | `resp.data` | `url` | String | 扩展名取 URL path |
 
 ### 2.1.7 评论（F-16/F-17/F-18）

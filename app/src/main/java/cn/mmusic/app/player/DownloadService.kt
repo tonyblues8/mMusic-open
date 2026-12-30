@@ -19,6 +19,7 @@ import cn.mmusic.app.data.DownloadQueue
 import cn.mmusic.app.data.DownloadServicePaths
 import cn.mmusic.app.data.DownloadStore
 import cn.mmusic.app.data.model.Track
+import cn.mmusic.app.data.model.toHttps
 import cn.mmusic.app.data.model.toLrcText
 import cn.mmusic.app.data.model.toYrcText
 import cn.mmusic.app.data.api.CookieStore
@@ -773,7 +774,7 @@ class DownloadService : Service() {
                     }
                 }.getOrNull()
             }
-            if (!url.isNullOrBlank()) return url
+            if (!url.isNullOrBlank()) return url.toHttps()
         }
         val mvid = task.mvId.takeIf { it > 0 } ?: vid?.toLongOrNull()
         if (mvid != null && mvid > 0) {
@@ -786,7 +787,7 @@ class DownloadService : Service() {
                     json.parseToJsonElement(body).jsonObject["data"]?.jsonObject
                         ?.get("url")?.jsonPrimitive?.contentOrNull
                 }.getOrNull()
-                if (!u.isNullOrBlank()) return u
+                if (!u.isNullOrBlank()) return u.toHttps()
             }
             // 再兜底试 /video/url（有的条目实质是视频）
             val vbody = runCatching { client.get("/video/url", mapOf("id" to mvid.toString())) }.getOrNull()
@@ -798,7 +799,7 @@ class DownloadService : Service() {
                     }
                 }.getOrNull()
             }
-            if (!vurl.isNullOrBlank()) return vurl
+            if (!vurl.isNullOrBlank()) return vurl.toHttps()
         }
         return null
     }

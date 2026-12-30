@@ -1,6 +1,7 @@
 package cn.mmusic.app.data.api
 
 import cn.mmusic.app.data.model.MvItem
+import cn.mmusic.app.data.model.toHttps
 import cn.mmusic.app.data.model.MvListResponse
 import cn.mmusic.app.data.model.SimpleCodeResponse
 import kotlinx.serialization.Serializable
@@ -114,7 +115,7 @@ class MvRepository(private val client: NeteaseClient) {
         arr.firstOrNull()?.let { e ->
             runCatching { e.jsonObject["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()
                 ?: runCatching { e.jsonPrimitive.contentOrNull }.getOrNull()
-        }
+        }?.toHttps()
     }.getOrNull()
 
     /** /song/detail 的 mv 字段：查询某首歌是否有关联 MV */
@@ -129,7 +130,7 @@ class MvRepository(private val client: NeteaseClient) {
     suspend fun url(id: Long): String? = apiRunCatching {
         json.decodeFromString<MvUrlResponse>(
             client.get("/mv/url", mapOf("id" to id.toString())),
-        ).data?.url?.takeIf { it.isNotBlank() }
+        ).data?.url?.takeIf { it.isNotBlank() }?.toHttps()
     }.getOrNull()
 }
 
